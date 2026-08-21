@@ -74,6 +74,29 @@ jobs:
             CODE_SIGNING_ALLOWED=YES \
             CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES
 
+      - name: Unit Tests
+        # Only the DynamicIslandTests bundle runs here: XCUITest still cannot drive the
+        # notch UI on headless runners, so the UI test bundle stays excluded.
+        run: |
+          xcodebuild test \
+            -project DynamicIsland.xcodeproj \
+            -scheme DynamicIsland \
+            -destination "platform=macOS" \
+            -only-testing:DynamicIslandTests \
+            -enableCodeCoverage YES \
+            -resultBundlePath TestResults.xcresult \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES
+
+      - name: Coverage Summary
+        if: always()
+        run: |
+          if [ -d TestResults.xcresult ]; then
+            xcrun xccov view --report --only-targets TestResults.xcresult || true
+          fi
+
       - name: Surface Failure Diagnostics
         if: failure()
         run: |
@@ -81,12 +104,19 @@ jobs:
           xcrun xcresulttool get build-results --path BuildResults.xcresult 2>/dev/null \
             || xcrun xcresulttool get --path BuildResults.xcresult --format json 2>/dev/null | head -c 20000 \
             || echo "No xcresult available."
+          if [ -d TestResults.xcresult ]; then
+            echo "===== test failure summary ====="
+            xcrun xcresulttool get test-results tests --path TestResults.xcresult 2>/dev/null | head -c 20000 \
+              || xcrun xcresulttool get --path TestResults.xcresult --format json 2>/dev/null | head -c 20000
+          fi
 
       - name: Upload Build Results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: build-results-${{ matrix.macos_version }}
-          path: BuildResults.xcresult
+          path: |
+            BuildResults.xcresult
+            TestResults.xcresult
           if-no-files-found: ignore
           retention-days: 7

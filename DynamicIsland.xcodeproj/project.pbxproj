@@ -59,6 +59,7 @@
 		7EE1D73C2E6B1E0B00997219 /* ApplicationServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ApplicationServices.framework; path = System/Library/Frameworks/ApplicationServices.framework; sourceTree = SDKROOT; };
 		7EE1D73E2E6B1E1200997219 /* IOKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = IOKit.framework; path = System/Library/Frameworks/IOKit.framework; sourceTree = SDKROOT; };
 		7EF10C112F817ECF004229A0 /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = System/Library/Frameworks/Accelerate.framework; sourceTree = SDKROOT; };
+		AA0000092F00000000000001 /* DynamicIslandTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DynamicIslandTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A058D80A7EF44593B0F24EB7 /* DynamicIslandUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DynamicIslandUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		DAA671E7B1B26733F02166C5 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F4C1DD09EC134302938E84F6 /* MediaRemoteAdapter.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = MediaRemoteAdapter.framework; path = Frameworks/MediaRemoteAdapter.framework; sourceTree = SOURCE_ROOT; };
@@ -95,7 +96,22 @@
 		};
 /* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
 
+/* Begin PBXContainerItemProxy section */
+		AA00000E2F00000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F54406DF2CD4987A00C7AFD9 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F54406E62CD4987A00C7AFD9;
+			remoteInfo = DynamicIsland;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		AA00000A2F00000000000001 /* DynamicIslandTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DynamicIslandTests;
+			sourceTree = "<group>";
+		};
 		7EA69B1C2F5AE15C00EB2D16 /* Contents */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
@@ -116,6 +132,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		AA0000052F00000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C288A7D2D7F2EBA801C0C21F /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -210,6 +233,7 @@
 				7E81303F2E3FB40500E08F3F /* mediaremote-adapter */,
 				F54406E92CD4987A00C7AFD9 /* DynamicIsland */,
 				F54406E82CD4987A00C7AFD9 /* Products */,
+				AA00000A2F00000000000001 /* DynamicIslandTests */,
 				BF9102C8771E45168EF97D18 /* DynamicIslandUITests */,
 			);
 			sourceTree = "<group>";
@@ -218,6 +242,7 @@
 			isa = PBXGroup;
 			children = (
 				F54406E72CD4987A00C7AFD9 /* Atoll.app */,
+				AA0000092F00000000000001 /* DynamicIslandTests.xctest */,
 				A058D80A7EF44593B0F24EB7 /* DynamicIslandUITests.xctest */,
 			);
 			name = Products;
@@ -226,6 +251,27 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		AA0000082F00000000000001 /* DynamicIslandTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000072F00000000000001 /* Build configuration list for PBXNativeTarget "DynamicIslandTests" */;
+			buildPhases = (
+				AA0000062F00000000000001 /* Sources */,
+				AA0000052F00000000000001 /* Frameworks */,
+				AA0000042F00000000000001 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AA00000F2F00000000000001 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AA00000A2F00000000000001 /* DynamicIslandTests */,
+			);
+			name = DynamicIslandTests;
+			productName = DynamicIslandTests;
+			productReference = AA0000092F00000000000001 /* DynamicIslandTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		9CA407B492164F5AEF356E38 /* DynamicIslandUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 0EE2CF1552DB8896698C28BD /* Build configuration list for PBXNativeTarget "DynamicIslandUITests" */;
@@ -329,12 +375,20 @@
 			projectRoot = "";
 			targets = (
 				F54406E62CD4987A00C7AFD9 /* DynamicIsland */,
+				AA0000082F00000000000001 /* DynamicIslandTests */,
 				9CA407B492164F5AEF356E38 /* DynamicIslandUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		AA0000042F00000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9C06E3344924740808B96105 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -379,7 +433,22 @@
 		};
 /* End PBXShellScriptBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		AA00000F2F00000000000001 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F54406E62CD4987A00C7AFD9 /* DynamicIsland */;
+			targetProxy = AA00000E2F00000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin PBXSourcesBuildPhase section */
+		AA0000062F00000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		A11BBB270825A1AC5909239B /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -398,6 +467,42 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		AA0000022F00000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Ebullioscopic.Atoll.DynamicIslandTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Atoll.app/Contents/MacOS/Atoll";
+			};
+			name = Debug;
+		};
+		AA0000032F00000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.6;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.Ebullioscopic.Atoll.DynamicIslandTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Atoll.app/Contents/MacOS/Atoll";
+			};
+			name = Release;
+		};
 		76C88DDCF7D65738FAD9DB22 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -718,6 +823,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		AA0000072F00000000000001 /* Build configuration list for PBXNativeTarget "DynamicIslandTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000022F00000000000001 /* Debug */,
+				AA0000032F00000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		0EE2CF1552DB8896698C28BD /* Build configuration list for PBXNativeTarget "DynamicIslandUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
