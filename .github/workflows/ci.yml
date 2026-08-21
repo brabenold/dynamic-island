@@ -77,6 +77,9 @@ jobs:
       - name: Unit Tests
         # Only the DynamicIslandTests bundle runs here: XCUITest still cannot drive the
         # notch UI on headless runners, so the UI test bundle stays excluded.
+        # Hardened runtime is disabled for this build only: it makes the host app a
+        # restricted process, which drops the DYLD_INSERT_LIBRARIES injection XCTest
+        # needs and leaves the runner waiting for a connection that never happens.
         run: |
           xcodebuild test \
             -project DynamicIsland.xcodeproj \
@@ -85,6 +88,7 @@ jobs:
             -only-testing:DynamicIslandTests \
             -enableCodeCoverage YES \
             -resultBundlePath TestResults.xcresult \
+            ENABLE_HARDENED_RUNTIME=NO \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=YES \
