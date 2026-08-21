@@ -7541,7 +7541,7 @@ struct ClipboardSettings: View {
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                     Spacer()
-                                    Text(timeAgoString(from: item.timestamp))
+                                    Text(item.timestamp.timeAgoDescription())
                                         .font(.caption2)
                                         .foregroundColor(.secondary)
                                 }
@@ -7563,23 +7563,6 @@ struct ClipboardSettings: View {
             if enableClipboardManager && !clipboardManager.isMonitoring {
                 clipboardManager.startMonitoring()
             }
-        }
-    }
-
-    private func timeAgoString(from date: Date) -> String {
-        let interval = Date().timeIntervalSince(date)
-
-        if interval < 60 {
-            return "Just now"
-        } else if interval < 3600 {
-            let minutes = Int(interval / 60)
-            return "\(minutes)m ago"
-        } else if interval < 86400 {
-            let hours = Int(interval / 3600)
-            return "\(hours)h ago"
-        } else {
-            let days = Int(interval / 86400)
-            return "\(days)d ago"
         }
     }
 }
@@ -7724,7 +7707,7 @@ struct ScreenAssistantSettings: View {
                                         .font(.caption)
                                         .foregroundColor(.secondary)
                                     Spacer()
-                                    Text(timeAgoString(from: file.timestamp))
+                                    Text(file.timestamp.timeAgoDescription())
                                         .font(.caption2)
                                         .foregroundColor(.secondary)
                                 }
@@ -7742,23 +7725,6 @@ struct ScreenAssistantSettings: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Screen Assistant")
-    }
-
-    private func timeAgoString(from date: Date) -> String {
-        let interval = Date().timeIntervalSince(date)
-
-        if interval < 60 {
-            return "Just now"
-        } else if interval < 3600 {
-            let minutes = Int(interval / 60)
-            return "\(minutes)m ago"
-        } else if interval < 86400 {
-            let hours = Int(interval / 3600)
-            return "\(hours)h ago"
-        } else {
-            let days = Int(interval / 86400)
-            return "\(days)d ago"
-        }
     }
 }
 

@@ -19,16 +19,6 @@
 import AppKit
 import SwiftUI
 
-private func applyClipboardCornerMask(_ view: NSView, radius: CGFloat) {
-    view.wantsLayer = true
-    view.layer?.masksToBounds = true
-    view.layer?.cornerRadius = radius
-    view.layer?.backgroundColor = NSColor.clear.cgColor
-    if #available(macOS 13.0, *) {
-        view.layer?.cornerCurve = .continuous
-    }
-}
-
 class ClipboardPanel: NSPanel {
     
     init() {
@@ -84,7 +74,7 @@ class ClipboardPanel: NSPanel {
         }
         
         let hostingView = NSHostingView(rootView: contentView)
-        applyClipboardCornerMask(hostingView, radius: 12)
+        hostingView.applyPanelCornerMask(radius: 12)
         self.contentView = hostingView
         
         // Set initial size
@@ -375,7 +365,7 @@ struct ClipboardPanelItemRow: View {
                     
                     Spacer()
                     
-                    Text(timeAgoString(from: item.timestamp))
+                    Text(item.timestamp.timeAgoDescription())
                         .font(.system(size: 10))
                         .foregroundColor(.secondary)
                 }
@@ -449,23 +439,6 @@ struct ClipboardPanelItemRow: View {
         }
         .onTapGesture {
             clipboardManager.copyToClipboard(item)
-        }
-    }
-    
-    private func timeAgoString(from date: Date) -> String {
-        let interval = Date().timeIntervalSince(date)
-        
-        if interval < 60 {
-            return String(localized: "Just now")
-        } else if interval < 3600 {
-            let minutes = Int(interval / 60)
-            return String(localized: "\(minutes)m ago")
-        } else if interval < 86400 {
-            let hours = Int(interval / 3600)
-            return String(localized: "\(hours)h ago")
-        } else {
-            let days = Int(interval / 86400)
-            return String(localized: "\(days)d ago")
         }
     }
 }

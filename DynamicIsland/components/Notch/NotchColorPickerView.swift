@@ -246,7 +246,7 @@ struct ColorInfoPopup: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.primary)
                     
-                    Text(timeAgoString(from: color.timestamp))
+                    Text(color.timestamp.timeAgoDescription())
                         .font(.system(size: 10))
                         .foregroundColor(.secondary)
                 }
@@ -282,23 +282,6 @@ struct ColorInfoPopup: View {
                 .stroke(Color.gray.opacity(0.3), lineWidth: 1)
         )
         .shadow(color: .black.opacity(0.4), radius: 15, x: 0, y: 8)
-    }
-    
-    private func timeAgoString(from date: Date) -> String {
-        let interval = Date().timeIntervalSince(date)
-        
-        if interval < 60 {
-            return String(localized: "Just now")
-        } else if interval < 3600 {
-            let minutes = Int(interval / 60)
-            return String(localized: "\(minutes)m ago")
-        } else if interval < 86400 {
-            let hours = Int(interval / 3600)
-            return String(localized: "\(hours)h ago")
-        } else {
-            let days = Int(interval / 86400)
-            return String(localized: "\(days)d ago")
-        }
     }
 }
 

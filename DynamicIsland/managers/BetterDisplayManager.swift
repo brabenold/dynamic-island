@@ -259,73 +259,21 @@ final class BetterDisplayManager: ObservableObject {
 
         switch category {
         case .brightness:
-            let icon = isExternalDisplay ? "display" : nil
-            dispatchBrightnessHUD(value: normalizedValue, customSymbol: icon, onScreen: targetScreen)
+            let icon = isExternalDisplay ? "display" : ""
+            ExternalDisplayHUDDispatcher.dispatchBrightness(value: normalizedValue, icon: icon, coordinator: coordinator, onScreen: targetScreen)
 
         case .volume:
             guard externalVolumeListenerEnabled else {
                 NSLog("📺 BetterDisplay volume payload ignored because external volume listener is disabled")
                 return
             }
-            let isMuted = osd.controlTarget == "mute" || osd.systemIconID == 4
-            dispatchVolumeHUD(value: normalizedValue, isMuted: isMuted, onScreen: targetScreen)
+            ExternalDisplayHUDDispatcher.dispatchVolume(value: normalizedValue, coordinator: coordinator, onScreen: targetScreen)
 
         case .other:
             // For unsupported control targets (contrast, gamma, temperature, etc.),
             // show a generic brightness-style HUD if the user has brightness HUD enabled
-            let icon = isExternalDisplay ? "display" : osd.customSymbol
-            dispatchBrightnessHUD(value: normalizedValue, customSymbol: icon, onScreen: targetScreen)
-        }
-    }
-
-    // MARK: - HUD Dispatch (mirrors SystemChangesObserver logic)
-
-    private func dispatchVolumeHUD(value: CGFloat, isMuted: Bool, onScreen targetScreen: NSScreen? = nil) {
-        if HUDSuppressionCoordinator.shared.shouldSuppressVolumeHUD { return }
-
-        if Defaults[.enableCircularHUD] {
-            CircularHUDWindowManager.shared.show(type: .volume, value: value, onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableVerticalHUD] {
-            VerticalHUDWindowManager.shared.show(type: .volume, value: value, icon: "", onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableCustomOSD] && Defaults[.enableOSDVolume] {
-            CustomOSDWindowManager.shared.showVolume(value: value, onScreen: targetScreen)
-        }
-        if Defaults[.enableSystemHUD] && !Defaults[.enableCustomOSD] && !Defaults[.enableVerticalHUD] && !Defaults[.enableCircularHUD] {
-            coordinator?.toggleSneakPeek(
-                status: true,
-                type: .volume,
-                value: value,
-                icon: "",
-                onScreen: targetScreen
-            )
-        }
-    }
-
-    private func dispatchBrightnessHUD(value: CGFloat, customSymbol: String? = nil, onScreen targetScreen: NSScreen? = nil) {
-        let icon = customSymbol ?? ""
-        if Defaults[.enableCircularHUD] {
-            CircularHUDWindowManager.shared.show(type: .brightness, value: value, icon: icon, onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableVerticalHUD] {
-            VerticalHUDWindowManager.shared.show(type: .brightness, value: value, icon: icon, onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableCustomOSD] && Defaults[.enableOSDBrightness] {
-            CustomOSDWindowManager.shared.showBrightness(value: value, icon: icon, onScreen: targetScreen)
-        }
-        if Defaults[.enableSystemHUD] && !Defaults[.enableCustomOSD] && !Defaults[.enableVerticalHUD] && !Defaults[.enableCircularHUD] {
-            coordinator?.toggleSneakPeek(
-                status: true,
-                type: .brightness,
-                value: value,
-                icon: icon,
-                onScreen: targetScreen
-            )
+            let icon = isExternalDisplay ? "display" : (osd.customSymbol ?? "")
+            ExternalDisplayHUDDispatcher.dispatchBrightness(value: normalizedValue, icon: icon, coordinator: coordinator, onScreen: targetScreen)
         }
     }
 

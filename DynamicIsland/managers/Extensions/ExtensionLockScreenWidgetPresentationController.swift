@@ -125,19 +125,10 @@ private final class ExtensionLockScreenWidgetWindowPool {
 
     private var windows: [String: WindowRecord] = [:]
     private var payloadsByID: [String: ExtensionLockScreenWidgetPayload] = [:]
-    private var screenChangeObserver: NSObjectProtocol?
-    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenGeometryObserver: ScreenGeometryObserver?
 
     init() {
         registerScreenChangeObservers()
-    }
-
-    deinit {
-        if let screenChangeObserver {
-            NotificationCenter.default.removeObserver(screenChangeObserver)
-        }
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        workspaceObservers.forEach { workspaceCenter.removeObserver($0) }
     }
 
     func sync(with payloads: [ExtensionLockScreenWidgetPayload]) {
@@ -217,24 +208,9 @@ private final class ExtensionLockScreenWidgetWindowPool {
     }
 
     private func registerScreenChangeObservers() {
-        screenChangeObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screen-parameters")
-        }
-
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        let wakeObserver = workspaceCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screens-did-wake")
-        }
-
-        workspaceObservers = [wakeObserver]
+        screenGeometryObserver = ScreenGeometryObserver(onChange: { [weak self] reason in
+            self?.handleScreenGeometryChange(reason: reason)
+        })
     }
 
     private func handleScreenGeometryChange(reason: String) {

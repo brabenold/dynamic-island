@@ -20,16 +20,6 @@ import SwiftUI
 import Cocoa
 import Defaults
 
-private func applyColorPickerCornerMask(_ view: NSView, radius: CGFloat) {
-    view.wantsLayer = true
-    view.layer?.masksToBounds = true
-    view.layer?.cornerRadius = radius
-    view.layer?.backgroundColor = NSColor.clear.cgColor
-    if #available(macOS 13.0, *) {
-        view.layer?.cornerCurve = .continuous
-    }
-}
-
 class ColorPickerPanelManager: ObservableObject {
     static let shared = ColorPickerPanelManager()
     
@@ -124,7 +114,7 @@ class ColorPickerPanel: NSPanel {
         }
         
         let hostingView = NSHostingView(rootView: panelView)
-        applyColorPickerCornerMask(hostingView, radius: 12)
+        hostingView.applyPanelCornerMask(radius: 12)
         contentView = hostingView
         
         // Set initial size
@@ -476,7 +466,7 @@ struct ColorListRow: View {
                     .font(.system(size: 14, weight: .medium, design: .monospaced))
                     .foregroundColor(.primary)
                 
-                Text(timeAgoString(from: color.timestamp))
+                Text(color.timestamp.timeAgoDescription())
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
             }
@@ -523,23 +513,6 @@ struct ColorListRow: View {
         }
         .onTapGesture {
             onSelect()
-        }
-    }
-    
-    private func timeAgoString(from date: Date) -> String {
-        let interval = Date().timeIntervalSince(date)
-        
-        if interval < 60 {
-            return String(localized: "Just now")
-        } else if interval < 3600 {
-            let minutes = Int(interval / 60)
-            return String(localized: "\(minutes)m ago")
-        } else if interval < 86400 {
-            let hours = Int(interval / 3600)
-            return String(localized: "\(hours)h ago")
-        } else {
-            let days = Int(interval / 86400)
-            return String(localized: "\(days)d ago")
         }
     }
 }

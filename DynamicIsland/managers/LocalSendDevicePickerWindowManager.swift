@@ -20,16 +20,6 @@ import AppKit
 import SwiftUI
 import Defaults
 
-private func applyLocalSendPanelCornerMask(_ view: NSView, radius: CGFloat) {
-    view.wantsLayer = true
-    view.layer?.masksToBounds = true
-    view.layer?.cornerRadius = radius
-    view.layer?.backgroundColor = NSColor.clear.cgColor
-    if #available(macOS 13.0, *) {
-        view.layer?.cornerCurve = .continuous
-    }
-}
-
 @MainActor
 final class LocalSendDevicePickerWindowManager {
     static let shared = LocalSendDevicePickerWindowManager()
@@ -61,7 +51,7 @@ final class LocalSendDevicePickerWindowManager {
         
         if let existingWindow = window {
             let hostingView = NSHostingView(rootView: pickerView)
-            applyLocalSendPanelCornerMask(hostingView, radius: cornerRadius)
+            hostingView.applyPanelCornerMask(radius: cornerRadius)
             existingWindow.contentView = hostingView
             existingWindow.makeKeyAndOrderFront(nil)
             return
@@ -92,7 +82,7 @@ final class LocalSendDevicePickerWindowManager {
             pickerView
                 .background(Color.clear)
         )
-        applyLocalSendPanelCornerMask(hostingView, radius: cornerRadius)
+        hostingView.applyPanelCornerMask(radius: cornerRadius)
         newWindow.contentView = hostingView
         newWindow.isMovableByWindowBackground = true
         

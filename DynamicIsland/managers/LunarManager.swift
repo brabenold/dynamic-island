@@ -316,77 +316,26 @@ final class LunarManager: ObservableObject {
         if let brightness = data.brightness {
             let value = CGFloat(brightness)
             let icon = isExternal ? "display" : ""
-            dispatchBrightnessHUD(value: value, icon: icon, onScreen: targetScreen)
+            ExternalDisplayHUDDispatcher.dispatchBrightness(value: value, icon: icon, coordinator: coordinator, onScreen: targetScreen)
         }
 
         // Contrast — show as brightness-style HUD with a contrast icon
         if let contrast = data.contrast {
             let value = CGFloat(contrast)
-            dispatchBrightnessHUD(value: value, icon: "circle.righthalf.filled", onScreen: targetScreen)
+            ExternalDisplayHUDDispatcher.dispatchBrightness(value: value, icon: "circle.righthalf.filled", coordinator: coordinator, onScreen: targetScreen)
         }
 
         // Volume
         if externalVolumeListenerEnabled {
             if let volume = data.volume {
                 let value = CGFloat(volume)
-                let isMuted = data.mute ?? false
-                dispatchVolumeHUD(value: value, isMuted: isMuted, onScreen: targetScreen)
+                ExternalDisplayHUDDispatcher.dispatchVolume(value: value, coordinator: coordinator, onScreen: targetScreen)
             } else if let mute = data.mute {
                 // Mute toggle without a volume value
-                dispatchVolumeHUD(value: mute ? 0 : 1, isMuted: mute, onScreen: targetScreen)
+                ExternalDisplayHUDDispatcher.dispatchVolume(value: mute ? 0 : 1, coordinator: coordinator, onScreen: targetScreen)
             }
         } else if hasVolumeData {
             NSLog("🌙 Lunar volume payload ignored because external volume listener is disabled")
-        }
-    }
-
-    // MARK: - HUD Dispatch (mirrors BetterDisplayManager / SystemChangesObserver logic)
-
-    private func dispatchVolumeHUD(value: CGFloat, isMuted: Bool, onScreen targetScreen: NSScreen? = nil) {
-        if HUDSuppressionCoordinator.shared.shouldSuppressVolumeHUD { return }
-
-        if Defaults[.enableCircularHUD] {
-            CircularHUDWindowManager.shared.show(type: .volume, value: value, onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableVerticalHUD] {
-            VerticalHUDWindowManager.shared.show(type: .volume, value: value, icon: "", onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableCustomOSD] && Defaults[.enableOSDVolume] {
-            CustomOSDWindowManager.shared.showVolume(value: value, onScreen: targetScreen)
-        }
-        if Defaults[.enableSystemHUD] && !Defaults[.enableCustomOSD] && !Defaults[.enableVerticalHUD] && !Defaults[.enableCircularHUD] {
-            coordinator?.toggleSneakPeek(
-                status: true,
-                type: .volume,
-                value: value,
-                icon: "",
-                onScreen: targetScreen
-            )
-        }
-    }
-
-    private func dispatchBrightnessHUD(value: CGFloat, icon: String = "", onScreen targetScreen: NSScreen? = nil) {
-        if Defaults[.enableCircularHUD] {
-            CircularHUDWindowManager.shared.show(type: .brightness, value: value, icon: icon, onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableVerticalHUD] {
-            VerticalHUDWindowManager.shared.show(type: .brightness, value: value, icon: icon, onScreen: targetScreen)
-            return
-        }
-        if Defaults[.enableCustomOSD] && Defaults[.enableOSDBrightness] {
-            CustomOSDWindowManager.shared.showBrightness(value: value, icon: icon, onScreen: targetScreen)
-        }
-        if Defaults[.enableSystemHUD] && !Defaults[.enableCustomOSD] && !Defaults[.enableVerticalHUD] && !Defaults[.enableCircularHUD] {
-            coordinator?.toggleSneakPeek(
-                status: true,
-                type: .brightness,
-                value: value,
-                icon: icon,
-                onScreen: targetScreen
-            )
         }
     }
 

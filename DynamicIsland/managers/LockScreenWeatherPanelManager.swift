@@ -32,8 +32,7 @@ final class LockScreenWeatherPanelManager {
     private var lastSnapshot: LockScreenWeatherSnapshot?
     private var lastContentSize: CGSize?
     private var lastInlineBaselineHeight: CGFloat = 0
-    private var screenChangeObserver: NSObjectProtocol?
-    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenGeometryObserver: ScreenGeometryObserver?
 
     private init() {
         registerScreenChangeObservers()
@@ -161,24 +160,9 @@ final class LockScreenWeatherPanelManager {
     }
 
     private func registerScreenChangeObservers() {
-        screenChangeObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screen-parameters")
-        }
-
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        let wakeObserver = workspaceCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screens-did-wake")
-        }
-
-        workspaceObservers = [wakeObserver]
+        screenGeometryObserver = ScreenGeometryObserver(onChange: { [weak self] reason in
+            self?.handleScreenGeometryChange(reason: reason)
+        })
     }
 
     private func handleScreenGeometryChange(reason: String) {

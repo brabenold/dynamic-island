@@ -137,8 +137,7 @@ final class LockScreenTimerWidgetPanelManager {
     private let animator = LockScreenTimerWidgetAnimator()
     private var hideTask: Task<Void, Never>?
     private(set) var latestFrame: NSRect?
-    private var screenChangeObserver: NSObjectProtocol?
-    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenGeometryObserver: ScreenGeometryObserver?
 
     private init() {
         registerScreenChangeObservers()
@@ -296,24 +295,9 @@ final class LockScreenTimerWidgetPanelManager {
     }
 
     private func registerScreenChangeObservers() {
-        screenChangeObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screen-parameters")
-        }
-
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        let wakeObserver = workspaceCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screens-did-wake")
-        }
-
-        workspaceObservers = [wakeObserver]
+        screenGeometryObserver = ScreenGeometryObserver(onChange: { [weak self] reason in
+            self?.handleScreenGeometryChange(reason: reason)
+        })
     }
 
     private func handleScreenGeometryChange(reason: String) {

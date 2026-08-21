@@ -28,8 +28,7 @@ final class LockScreenReminderWidgetPanelManager {
 
     private var window: NSWindow?
     private var hasDelegated = false
-    private var screenChangeObserver: NSObjectProtocol?
-    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenGeometryObserver: ScreenGeometryObserver?
 
     var isVisible: Bool {
         window?.isVisible == true
@@ -168,24 +167,9 @@ final class LockScreenReminderWidgetPanelManager {
     }
 
     private func registerScreenChangeObservers() {
-        screenChangeObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screen-parameters")
-        }
-
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        let wakeObserver = workspaceCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screens-did-wake")
-        }
-
-        workspaceObservers = [wakeObserver]
+        screenGeometryObserver = ScreenGeometryObserver(onChange: { [weak self] reason in
+            self?.handleScreenGeometryChange(reason: reason)
+        })
     }
 
     private func handleScreenGeometryChange(reason: String) {

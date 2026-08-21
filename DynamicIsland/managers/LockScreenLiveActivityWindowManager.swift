@@ -33,8 +33,7 @@ class LockScreenLiveActivityWindowManager {
     private let overlayModel = LockScreenLiveActivityOverlayModel()
     private let overlayAnimator = LockIconAnimator(initiallyLocked: LockScreenManager.shared.isLocked)
     private weak var viewModel: DynamicIslandViewModel?
-    private var screenChangeObserver: NSObjectProtocol?
-    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenGeometryObserver: ScreenGeometryObserver?
     private var currentNotchSize: CGSize?
 
     /// Whether the target screen uses Dynamic Island (pill) mode.
@@ -124,23 +123,9 @@ class LockScreenLiveActivityWindowManager {
     }
 
     private func registerScreenChangeObservers() {
-        screenChangeObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screen-parameters")
-        }
-
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        let wakeObserver = workspaceCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            self?.handleScreenGeometryChange(reason: "screens-did-wake")
-        }
-        workspaceObservers = [wakeObserver]
+        screenGeometryObserver = ScreenGeometryObserver(onChange: { [weak self] reason in
+            self?.handleScreenGeometryChange(reason: reason)
+        })
     }
 
     private func handleScreenGeometryChange(reason: String) {

@@ -42,8 +42,7 @@ class LockScreenPanelManager {
     private(set) var latestFrame: NSRect?
     private let panelAnimator = LockScreenPanelAnimator()
     private var hideTask: Task<Void, Never>?
-    private var screenChangeObserver: NSObjectProtocol?
-    private var workspaceObservers: [NSObjectProtocol] = []
+    private var screenGeometryObserver: ScreenGeometryObserver?
     private var cancellables = Set<AnyCancellable>()
 
     private init() {
@@ -74,28 +73,11 @@ class LockScreenPanelManager {
     }
 
     private func registerScreenChangeObservers() {
-        screenChangeObserver = NotificationCenter.default.addObserver(
-            forName: NSApplication.didChangeScreenParametersNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
+        screenGeometryObserver = ScreenGeometryObserver(onChange: { [weak self] reason in
             Task { @MainActor [weak self] in
-                self?.handleScreenGeometryChange(reason: "screen-parameters")
+                self?.handleScreenGeometryChange(reason: reason)
             }
-        }
-
-        let workspaceCenter = NSWorkspace.shared.notificationCenter
-        let wakeObserver = workspaceCenter.addObserver(
-            forName: NSWorkspace.screensDidWakeNotification,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.handleScreenGeometryChange(reason: "screens-did-wake")
-            }
-        }
-
-        workspaceObservers = [wakeObserver]
+        })
     }
 
     func showPanel() {
