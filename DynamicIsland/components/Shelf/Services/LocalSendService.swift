@@ -669,6 +669,10 @@ final class LocalSendService: NSObject, ObservableObject {
     }
 
     private func processRegisterRequest(data: Data, from endpoint: NWEndpoint) -> Data {
+        guard let peerHost = endpointHost(endpoint), LocalSendAddressPolicy.isPrivateLANAddress(peerHost) else {
+            return httpResponse(status: 403, json: ["error": "forbidden"])
+        }
+
         guard let request = String(data: data, encoding: .utf8) else {
             return httpResponse(status: 400, json: ["error": "invalid-request"])
         }
@@ -756,9 +760,15 @@ final class LocalSendService: NSObject, ObservableObject {
     }
 
     private func endpointIPv4(_ endpoint: NWEndpoint) -> String? {
-        guard case let .hostPort(host, _) = endpoint else { return nil }
-        let ip = host.debugDescription.replacingOccurrences(of: "\"", with: "")
+        guard let ip = endpointHost(endpoint) else { return nil }
         return isValidIPv4(ip) ? ip : nil
+    }
+
+    private func endpointHost(_ endpoint: NWEndpoint) -> String? {
+        guard case let .hostPort(host, _) = endpoint else { return nil }
+        let raw = host.debugDescription.replacingOccurrences(of: "\"", with: "")
+        // Scoped IPv6 literals arrive as "fe80::1%en0".
+        return raw.components(separatedBy: "%").first.flatMap { $0.isEmpty ? nil : $0 }
     }
 
     private func httpResponse(status: Int, json: [String: Any]) -> Data {
@@ -1055,12 +1065,56 @@ final class LocalSendService: NSObject, ObservableObject {
     }()
 }
 
+/// LocalSend peers serve HTTPS with self-signed certificates, so server trust has to be
+/// overridden for them. The override is limited to private LAN literals: anything routable
+/// keeps standard certificate validation.
+enum LocalSendAddressPolicy {
+    static func isPrivateLANAddress(_ host: String) -> Bool {
+        let candidate = host.trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+
+        if let ipv4 = ipv4Octets(candidate) {
+            switch (ipv4[0], ipv4[1]) {
+            case (127, _), (10, _), (192, 168), (169, 254):
+                return true
+            case (172, 16 ... 31):
+                return true
+            default:
+                return false
+            }
+        }
+
+        let lowercased = candidate.lowercased()
+        if lowercased == "localhost" { return true }
+        if lowercased == "::1" { return true }
+        // IPv6 link-local (fe80::/10) and unique local (fc00::/7).
+        if lowercased.hasPrefix("fe8") || lowercased.hasPrefix("fe9")
+            || lowercased.hasPrefix("fea") || lowercased.hasPrefix("feb")
+            || lowercased.hasPrefix("fc") || lowercased.hasPrefix("fd") {
+            return true
+        }
+
+        return false
+    }
+
+    private static func ipv4Octets(_ value: String) -> [Int]? {
+        let parts = value.split(separator: ".")
+        guard parts.count == 4 else { return nil }
+        let octets = parts.compactMap { Int($0) }
+        guard octets.count == 4, octets.allSatisfy({ (0 ... 255).contains($0) }) else { return nil }
+        return octets
+    }
+}
+
 private class LocalSendTLSDelegate: NSObject, URLSessionDelegate {
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
-        if let trust = challenge.protectionSpace.serverTrust {
-            return (.useCredential, URLCredential(trust: trust))
+        guard challenge.protectionSpace.authenticationMethod == NSURLAuthenticationMethodServerTrust,
+              let trust = challenge.protectionSpace.serverTrust,
+              LocalSendAddressPolicy.isPrivateLANAddress(challenge.protectionSpace.host)
+        else {
+            return (.performDefaultHandling, nil)
         }
-        return (.performDefaultHandling, nil)
+
+        return (.useCredential, URLCredential(trust: trust))
     }
 }
 
