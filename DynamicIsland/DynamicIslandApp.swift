@@ -35,7 +35,7 @@ struct DynamicNotchApp: App {
     init() {
         // Skip Sparkle's launch-time update check during UI testing.
         updaterController = SPUStandardUpdaterController(
-            startingUpdater: !AppRuntimeEnvironment.isUITesting,
+            startingUpdater: !AppRuntimeEnvironment.isTesting,
             updaterDelegate: nil, userDriverDelegate: nil)
 
         // Initialize the settings window controller with the updater controller
@@ -572,6 +572,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     }
     
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // When the app only acts as the host for a unit-test bundle, skip the whole
+        // launch sequence: windows, monitors and permission prompts are irrelevant
+        // there and delay the test runner connection.
+        if AppRuntimeEnvironment.isUnitTesting {
+            return
+        }
+
         let userInfo: [String: Any] = [
             AtollDistributedNotifications.UserInfoKey.sourcePID: NSNumber(value: ProcessInfo.processInfo.processIdentifier)
         ]
@@ -628,17 +635,17 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         LunarManager.shared.configure(coordinator: coordinator)
         
         // Setup ScreenRecording Manager
-        if Defaults[.enableScreenRecordingDetection] && !AppRuntimeEnvironment.isUITesting {
+        if Defaults[.enableScreenRecordingDetection] && !AppRuntimeEnvironment.isTesting {
             ScreenRecordingManager.shared.startMonitoring()
         }
 
         // Setup Do Not Disturb Manager
-        if Defaults[.enableDoNotDisturbDetection] && !AppRuntimeEnvironment.isUITesting {
+        if Defaults[.enableDoNotDisturbDetection] && !AppRuntimeEnvironment.isTesting {
             dndManager.startMonitoring()
         }
 
         // Setup Privacy Indicator Manager (camera/mic; skipped under UI testing).
-        if !AppRuntimeEnvironment.isUITesting {
+        if !AppRuntimeEnvironment.isTesting {
             PrivacyIndicatorManager.shared.startMonitoring()
         }
         
@@ -918,7 +925,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
         
         // Skip onboarding window and welcome sound under UI testing.
-        if coordinator.firstLaunch && !AppRuntimeEnvironment.isUITesting {
+        if coordinator.firstLaunch && !AppRuntimeEnvironment.isTesting {
             DispatchQueue.main.async {
                 self.showOnboardingWindow()
             }
@@ -928,7 +935,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         previousScreens = NSScreen.screens
 
         // Skip weather under UI testing: prepareLocationAccess prompts for Location.
-        if Defaults[.enableLockScreenWeatherWidget] && !AppRuntimeEnvironment.isUITesting {
+        if Defaults[.enableLockScreenWeatherWidget] && !AppRuntimeEnvironment.isTesting {
             LockScreenWeatherManager.shared.prepareLocationAccess()
             Task { @MainActor in
                 await LockScreenWeatherManager.shared.refresh(force: true)

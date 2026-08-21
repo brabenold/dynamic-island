@@ -28,4 +28,16 @@ enum AppRuntimeEnvironment {
         return false
         #endif
     }()
+
+    /// `true` only in DEBUG builds hosting an in-process XCTest bundle (unit tests).
+    static let isUnitTesting: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        #else
+        return false
+        #endif
+    }()
+
+    /// `true` for any automated test launch, whether XCUITest or a hosted unit-test bundle.
+    static var isTesting: Bool { isUITesting || isUnitTesting }
 }

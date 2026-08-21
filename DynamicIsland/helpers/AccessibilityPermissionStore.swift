@@ -86,7 +86,7 @@ final class AccessibilityPermissionStore: ObservableObject {
 
     private static func isAccessibilityAuthorized() -> Bool {
 #if canImport(ApplicationServices)
-        if AppRuntimeEnvironment.isUITesting {
+        if AppRuntimeEnvironment.isTesting {
             return true
         }
         return AXIsProcessTrusted()

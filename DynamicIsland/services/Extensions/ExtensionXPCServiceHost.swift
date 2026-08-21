@@ -45,10 +45,10 @@ final class ExtensionXPCServiceHost: NSObject, NSXPCListenerDelegate {
     func start() {
         guard listener == nil else { return }
 
-        // In UI testing environments (like CI), the mach-services entitlement might be stripped
+        // In test environments (like CI), the mach-services entitlement might be stripped
         // to bypass amfid ad-hoc signing crashes. Starting the listener without the entitlement crashes the app.
-        if AppRuntimeEnvironment.isUITesting {
-            Logger.log("Bypassing Atoll XPC listener for UI testing", category: .extensions)
+        if AppRuntimeEnvironment.isTesting {
+            Logger.log("Bypassing Atoll XPC listener for testing", category: .extensions)
             return
         }
 
