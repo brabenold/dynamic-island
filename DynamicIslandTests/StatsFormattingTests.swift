@@ -74,7 +74,8 @@ final class StatsFormattingTests: XCTestCase {
     }
 
     func testAbbreviatedDurationUsesAtMostTwoUnits() {
-        let formatted = StatsFormatting.abbreviatedDuration(2 * 86400 + 3 * 3600 + 4 * 60)
+        let duration: TimeInterval = 172_800 + 10_800 + 240 // 2d 3h 4m
+        let formatted = StatsFormatting.abbreviatedDuration(duration)
         XCTAssertFalse(formatted.isEmpty)
         XCTAssertNotEqual(formatted, "—")
         XCTAssertTrue(formatted.contains("2"))
