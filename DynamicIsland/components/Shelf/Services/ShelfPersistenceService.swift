@@ -35,9 +35,24 @@ final class ShelfPersistenceService {
 
     private init() {
         let fm = FileManager.default
-        let support = try? fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        var support: URL?
+        do {
+            support = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+        } catch {
+            Logger.log(
+                "Shelf persistence: application support directory unavailable, falling back to the temporary directory: \(error.localizedDescription)",
+                category: .error
+            )
+        }
         let dir = (support ?? fm.temporaryDirectory).appendingPathComponent("DynamicIsland", isDirectory: true).appendingPathComponent("Shelf", isDirectory: true)
-        try? fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        do {
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+        } catch {
+            Logger.log(
+                "Shelf persistence: failed to create storage directory at \(dir.path): \(error.localizedDescription)",
+                category: .error
+            )
+        }
         fileURL = dir.appendingPathComponent("items.json")
         encoder.outputFormatting = [.prettyPrinted]
         decoder.dateDecodingStrategy = .iso8601
@@ -45,18 +60,36 @@ final class ShelfPersistenceService {
     }
 
     func load() -> [ShelfItem] {
-        guard let data = try? Data(contentsOf: fileURL) else { return [] }
-        
+        let data: Data
+        do {
+            data = try Data(contentsOf: fileURL)
+        } catch {
+            if !FileManager.default.fileExists(atPath: fileURL.path) {
+                Logger.log("Shelf persistence: no saved items yet", category: .debug)
+            } else {
+                Logger.log(
+                    "Shelf persistence: failed to read \(fileURL.path): \(error.localizedDescription)",
+                    category: .error
+                )
+            }
+            return []
+        }
+
         // Try to decode as array first (normal case)
-        if let items = try? decoder.decode([ShelfItem].self, from: data) {
-            return items
+        do {
+            return try decoder.decode([ShelfItem].self, from: data)
+        } catch {
+            Logger.log(
+                "Shelf persistence: whole-file decode failed, recovering items individually: \(error.localizedDescription)",
+                category: .warning
+            )
         }
         
         // If array decoding fails, try to decode individual items
         do {
             // Parse as JSON array to get individual item data
             guard let jsonArray = try JSONSerialization.jsonObject(with: data) as? [Any] else {
-                print("⚠️ Shelf persistence file is not a valid JSON array")
+                Logger.log("Shelf persistence file is not a valid JSON array", category: .error)
                 return []
             }
             
@@ -70,27 +103,32 @@ final class ShelfPersistenceService {
                     validItems.append(item)
                 } catch {
                     failedCount += 1
-                    print("⚠️ Failed to decode shelf item at index \(index): \(error.localizedDescription)")
+                    Logger.log(
+                        "Failed to decode shelf item at index \(index): \(error.localizedDescription)",
+                        category: .warning
+                    )
                 }
             }
             
             if failedCount > 0 {
-                print("📦 Successfully loaded \(validItems.count) shelf items, discarded \(failedCount) corrupted items")
+                Logger.log(
+                    "Loaded \(validItems.count) shelf items, discarded \(failedCount) corrupted items",
+                    category: .warning
+                )
             }
             
             return validItems
         } catch {
-            print("❌ Failed to parse shelf persistence file: \(error.localizedDescription)")
+            Logger.log(
+                "Failed to parse shelf persistence file: \(error.localizedDescription)",
+                category: .error
+            )
             return []
         }
     }
 
-    func save(_ items: [ShelfItem]) {
-        do {
-            let data = try encoder.encode(items)
-            try data.write(to: fileURL, options: Data.WritingOptions.atomic)
-        } catch {
-            print("Failed to save shelf items: \(error.localizedDescription)")
-        }
+    func save(_ items: [ShelfItem]) throws {
+        let data = try encoder.encode(items)
+        try data.write(to: fileURL, options: Data.WritingOptions.atomic)
     }
 }

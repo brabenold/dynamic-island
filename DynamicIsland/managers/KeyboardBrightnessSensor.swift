@@ -37,12 +37,20 @@ final class KeyboardBrightnessSensor {
             do {
                 return normalizedValue(fromRaw: try readStandardRawLevel())
             } catch {
+                Logger.log(
+                    "Standard keyboard brightness read failed, falling back to the M1 path: \(error.localizedDescription)",
+                    category: .warning
+                )
                 method = .m1
             }
         case .m1:
             do {
                 return normalizedValue(fromRaw: try readM1RawLevel())
             } catch {
+                Logger.log(
+                    "M1 keyboard brightness read failed, no brightness source remains: \(error.localizedDescription)",
+                    category: .error
+                )
                 method = .allFailed
             }
         case .allFailed:

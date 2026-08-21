@@ -130,6 +130,10 @@ class DownloadManager {
             allFiles = Set(contents.map { $0.lastPathComponent })
             
         } catch {
+            Logger.log(
+                "Failed to scan downloads directory \(downloadsDirectory.path): \(error.localizedDescription)",
+                category: .error
+            )
             return
         }
         
@@ -190,7 +194,14 @@ class DownloadManager {
     
     private func requestDownloadsPermissionIfNeeded() {
         guard let downloadsDirectory else { return }
-        _ = try? FileManager.default.contentsOfDirectory(at: downloadsDirectory, includingPropertiesForKeys: nil)
+        do {
+            _ = try FileManager.default.contentsOfDirectory(at: downloadsDirectory, includingPropertiesForKeys: nil)
+        } catch {
+            Logger.log(
+                "Downloads directory is not readable yet, the system prompt may still be pending: \(error.localizedDescription)",
+                category: .warning
+            )
+        }
     }
     
     private func updateDownloadingState(isActive: Bool) {

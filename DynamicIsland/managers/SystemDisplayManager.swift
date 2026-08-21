@@ -30,12 +30,20 @@ class SystemDisplayManager {
             do {
                 return try getStandardDisplayBrightness()
             } catch {
+                Logger.log(
+                    "Standard display brightness read failed, falling back to the M1 path: \(error.localizedDescription)",
+                    category: .warning
+                )
                 method = .m1
             }
         case .m1:
             do {
                 return try getM1DisplayBrightness()
             } catch {
+                Logger.log(
+                    "M1 display brightness read failed, no brightness source remains: \(error.localizedDescription)",
+                    category: .error
+                )
                 method = .allFailed
             }
         case .allFailed:

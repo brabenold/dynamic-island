@@ -100,11 +100,13 @@ struct ShelfItem: Identifiable, Codable, Equatable, Sendable {
                             return firstLine
                         }
                     }
-                    if let textData = try? decoder.decode(TextBlockData.self, from: data) {
-                        return textData.displayTitle
-                    }
+                    return try decoder.decode(TextBlockData.self, from: data).displayTitle
                 } catch {
                     // Fall through to default naming
+                    Logger.log(
+                        "Shelf item: could not read text block \(resolvedURL.lastPathComponent), using the file name: \(error.localizedDescription)",
+                        category: .warning
+                    )
                 }
             } else if resolvedURL.pathExtension.lowercased() == "webloc" && resolvedURL.path.contains("WebLocs") {
                 do {
@@ -116,6 +118,10 @@ struct ShelfItem: Identifiable, Codable, Equatable, Sendable {
                     }
                 } catch {
                     // Fall through to default naming
+                    Logger.log(
+                        "Shelf item: could not read webloc \(resolvedURL.lastPathComponent), using the file name: \(error.localizedDescription)",
+                        category: .warning
+                    )
                 }
             }
             return (try? resolvedURL.resourceValues(forKeys: [.localizedNameKey]).localizedName) ?? resolvedURL.lastPathComponent

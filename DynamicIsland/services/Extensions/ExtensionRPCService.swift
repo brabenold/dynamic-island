@@ -122,7 +122,29 @@ final class ExtensionRPCService {
             )
         }
 
-        return (try? encoder.encode(result)) ?? Data()
+        do {
+            return try encoder.encode(result)
+        } catch {
+            logDiagnostics("RPC: Failed to encode response for \(request.method): \(error)")
+            let fallback = errorResponse(
+                code: RPCErrorCode.internalError,
+                message: "Failed to encode response: \(error.localizedDescription)",
+                id: request.id
+            )
+            if let data = try? encoder.encode(fallback) {
+                return data
+            }
+            // Never hand the client an empty frame: emit a minimal hand-built error object.
+            let minimalError: [String: Any] = [
+                "code": RPCErrorCode.internalError,
+                "message": "Failed to encode response",
+            ]
+            let minimal: [String: Any] = [
+                "error": minimalError,
+                "id": request.id,
+            ]
+            return (try? JSONSerialization.data(withJSONObject: minimal)) ?? Data()
+        }
     }
 
     // MARK: - Version

@@ -39,18 +39,26 @@ class TrayDrop: ObservableObject {
 
         guard let urls = providers.interfaceConvert() else {
             DispatchQueue.main.asyncAndWait { isLoading -= 1 }
-            print("Faield to load items")
+            Logger.log("Tray drop: failed to resolve URLs from \(providers.count) item provider(s)", category: .error)
             return
         }
-        let dropItems = urls.map { url in
-            try? DropItem(url: url)
-        }.compactMap { $0 }
+        var dropItems: [DropItem] = []
+        for url in urls {
+            do {
+                dropItems.append(try DropItem(url: url))
+            } catch {
+                Logger.log(
+                    "Tray drop: failed to copy \(url.lastPathComponent) into the tray: \(error.localizedDescription)",
+                    category: .error
+                )
+            }
+        }
 
         DispatchQueue.main.async {
             dropItems.forEach { self.items.updateOrInsert($0, at: 0) }
             self.isLoading -= 1
         }
-        print("DONE")
+        Logger.log("Tray drop: added \(dropItems.count) of \(urls.count) dropped item(s)", category: .debug)
     }
 
     func cleanExpiredFiles() {
@@ -71,7 +79,14 @@ class TrayDrop: ObservableObject {
         var inEdit = items
 
         var url = item.storageURL
-        try? FileManager.default.removeItem(at: url)
+        do {
+            try FileManager.default.removeItem(at: url)
+        } catch {
+            Logger.log(
+                "Tray drop: failed to delete \(url.path): \(error.localizedDescription)",
+                category: .error
+            )
+        }
 
         do {
             // loops up to the main directory
@@ -82,7 +97,12 @@ class TrayDrop: ObservableObject {
                 try FileManager.default.removeItem(at: url)
                 url = url.deletingLastPathComponent()
             }
-        } catch {}
+        } catch {
+            Logger.log(
+                "Tray drop: failed to prune empty storage directory \(url.path): \(error.localizedDescription)",
+                category: .warning
+            )
+        }
 
         inEdit.remove(item)
         items = inEdit

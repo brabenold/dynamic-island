@@ -29,7 +29,14 @@ final class ShelfStateViewModel: ObservableObject {
 
     @Published private(set) var items: [ShelfItem] = [] {
         didSet {
-            ShelfPersistenceService.shared.save(items)
+            do {
+                try ShelfPersistenceService.shared.save(items)
+            } catch {
+                Logger.log(
+                    "Failed to persist \(items.count) shelf items: \(error.localizedDescription)",
+                    category: .error
+                )
+            }
             ShelfSelectionModel.shared.reconcileSelection(with: items)
         }
     }

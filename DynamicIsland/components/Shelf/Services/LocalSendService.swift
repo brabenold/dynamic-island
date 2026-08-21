@@ -351,6 +351,11 @@ final class LocalSendService: NSObject, ObservableObject {
                         model: model
                     )
                 } catch {
+                    // Most sweep addresses have no LocalSend peer, so probe failures stay at debug level.
+                    Logger.log(
+                        "LocalSend probe of \(scheme)://\(ip):\(port) failed: \(error.localizedDescription)",
+                        category: .debug
+                    )
                     continue
                 }
             }
@@ -432,6 +437,10 @@ final class LocalSendService: NSObject, ObservableObject {
 
             return ips
         } catch {
+            Logger.log(
+                "LocalSend failed to enumerate local IPv4 addresses: \(error.localizedDescription)",
+                category: .extensions
+            )
             return []
         }
     }

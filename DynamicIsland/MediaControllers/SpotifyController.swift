@@ -230,6 +230,12 @@ class SpotifyController: MediaControllerProtocol {
                         self.artworkFetchTask = nil
                     }
                 } catch {
+                    if !(error is CancellationError) {
+                        Logger.log(
+                            "Spotify artwork fetch failed for \(artworkURL): \(error.localizedDescription)",
+                            category: .network
+                        )
+                    }
                     await MainActor.run { [weak self] in
                         self?.artworkFetchTask = nil
                     }

@@ -336,7 +336,11 @@ actor JSONLinesPipeHandler {
             let decodedObject = try JSONDecoder().decode(T.self, from: data)
             await onLine(decodedObject)
         } catch {
-            // Ignore lines that can't be decoded
+            // The helper interleaves non-JSON output, so undecodable lines are expected.
+            Logger.log(
+                "Skipped undecodable \(T.self) line from media helper: \(error.localizedDescription)",
+                category: .debug
+            )
         }
     }
     
